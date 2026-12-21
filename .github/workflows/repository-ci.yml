@@ -26,7 +26,8 @@ jobs:
           if [ -f requirements.txt ]; then
             python -m pip install -r requirements.txt
           elif [ -f pyproject.toml ]; then
-            python -m pip install -e .
+            python -c 'import tomllib; from pathlib import Path; print("\n".join(tomllib.loads(Path("pyproject.toml").read_text())["project"]["dependencies"]))' > "$RUNNER_TEMP/project-requirements.txt"
+            python -m pip install -r "$RUNNER_TEMP/project-requirements.txt"
           fi
       - name: Run tests when available
         shell: bash
@@ -35,3 +36,5 @@ jobs:
             python -m pip install pytest
             python -m pytest -q
           fi
+      - name: Validate tracked Python and notebook syntax
+        run: python .github/scripts/validate_sources.py
